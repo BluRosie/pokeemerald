@@ -401,6 +401,7 @@
 
 // Tasks with return values often assign them to gBattleAnimArgs[7].
 #define ARG_RET_ID 7
+#define ANIM_ARG_END (-1) // Signals a running animation effect to finish.
 
 // For createsprite macro to use internally
 #define ANIMSPRITE_IS_TARGET (1 << 7)
@@ -419,6 +420,10 @@
 #define ANIM_WEATHER_RAIN 2
 #define ANIM_WEATHER_SANDSTORM 3
 #define ANIM_WEATHER_HAIL 4
+
+// Surf wave palettes
+#define ANIM_SURF_PAL_SURF           0
+#define ANIM_SURF_PAL_MUDDY_WATER    1
 
 // Flags given to various functions to indicate which palettes to consider.
 // Handled by UnpackSelectedBattlePalettes

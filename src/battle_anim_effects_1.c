@@ -2732,7 +2732,7 @@ static void AnimConstrictBinding_Step1(struct Sprite *sprite)
 {
     u8 UNUSED spriteId;
 
-    if ((u16)gBattleAnimArgs[7] == 0xFFFF)
+    if ((u16)gBattleAnimArgs[ARG_RET_ID] == (u16)ANIM_ARG_END)
     {
         sprite->affineAnimPaused = 0;
         spriteId = GetAnimBattlerSpriteId(ANIM_TARGET);
@@ -2809,8 +2809,7 @@ static void AnimTask_DuplicateAndShrinkToPos_Step1(u8 taskId)
 
 static void AnimTask_DuplicateAndShrinkToPos_Step2(u8 taskId)
 {
-    // TODO: gBattleAnimArgs[ARG_RET_ID]?
-    if ((u16)gBattleAnimArgs[7] == 0xFFFF)
+    if ((u16)gBattleAnimArgs[ARG_RET_ID] == (u16)ANIM_ARG_END)
     {
         if (gTasks[taskId].data[0] == 0)
         {
@@ -3157,9 +3156,6 @@ static void AnimTrickBag(struct Sprite *sprite)
 {
     CMD_ARGS(initialY, waveOffset);
 
-    int a;
-    int b;
-
     if (!sprite->data[0])
     {
         if (!IsContest())
@@ -3169,13 +3165,7 @@ static void AnimTrickBag(struct Sprite *sprite)
         }
         else
         {
-            a = cmd->waveOffset - 32;
-            if (a < 0)
-                b = cmd->waveOffset + 0xDF;
-            else
-                b = a;
-
-            sprite->data[1] = a - ((b >> 8) << 8);
+            sprite->data[1] = (cmd->waveOffset - 32) % 256;
             sprite->x = 70;
         }
 
@@ -3624,8 +3614,7 @@ void AnimTask_CycleMagicalLeafPal(u8 taskId)
         break;
     }
 
-    // TODO: gBattleAnimArgs[ARG_RET_ID]?
-    if (gBattleAnimArgs[7] == -1)
+    if (gBattleAnimArgs[ARG_RET_ID] == ANIM_ARG_END)
         DestroyAnimVisualTask(taskId);
 }
 
@@ -4350,8 +4339,7 @@ static void AnimLockOnTarget_Step4(struct Sprite *sprite)
 
 static void AnimLockOnTarget_Step5(struct Sprite *sprite)
 {
-    // TODO: gBattleAnimArgs[ARG_RET_ID]?
-    if ((u16)gBattleAnimArgs[7] == 0xFFFF)
+    if ((u16)gBattleAnimArgs[ARG_RET_ID] == (u16)ANIM_ARG_END)
     {
         sprite->data[1] = 0;
         sprite->data[0] = 0;
@@ -4377,18 +4365,18 @@ static void AnimLockOnMoveTarget(struct Sprite *sprite)
     CMD_ARGS(unk0);
 
     sprite->oam.affineParam = cmd->unk0;
-    if ((s16)sprite->oam.affineParam == 1)
+    if (cmd->unk0 == 1)
     {
         sprite->x -= 0x18;
         sprite->y -= 0x18;
     }
-    else if ((s16)sprite->oam.affineParam == 2)
+    else if (cmd->unk0 == 2)
     {
         sprite->x -= 0x18;
         sprite->y += 0x18;
         sprite->oam.matrixNum = ST_OAM_VFLIP;
     }
-    else if ((s16)sprite->oam.affineParam == 3)
+    else if (cmd->unk0 == 3)
     {
         sprite->x += 0x18;
         sprite->y -= 0x18;
@@ -4401,7 +4389,7 @@ static void AnimLockOnMoveTarget(struct Sprite *sprite)
         sprite->oam.matrixNum = ST_OAM_HFLIP | ST_OAM_VFLIP;
     }
 
-    sprite->oam.tileNum = (sprite->oam.tileNum + 16);
+    sprite->oam.tileNum += 16;
     sprite->callback = AnimLockOnTarget;
     sprite->callback(sprite);
 }
@@ -4445,7 +4433,7 @@ static void AnimBowMon_Step1_Callback(struct Sprite *sprite)
     {
         sprite->data[3] = gBattlerSpriteIds[gBattleAnimAttacker];
         PrepareBattlerSpriteForRotScale(sprite->data[3], ST_OAM_OBJ_NORMAL);
-        sprite->data[4] = (sprite->data[6] = GetBattlerSide(gBattleAnimAttacker)) ? 0x300 : 0xFFFFFD00;
+        sprite->data[4] = (sprite->data[6] = GetBattlerSide(gBattleAnimAttacker)) ? 0x300 : -0x300;
         sprite->data[5] = 0;
     }
 
@@ -4857,8 +4845,7 @@ static void AnimConversion(struct Sprite *sprite)
         sprite->data[0]++;
     }
 
-    // TODO: gBattleAnimArgs[ARG_RET_ID]?
-    if ((u16)gBattleAnimArgs[7] == 0xFFFF)
+    if ((u16)gBattleAnimArgs[ARG_RET_ID] == (u16)ANIM_ARG_END)
         DestroyAnimSprite(sprite);
 }
 
@@ -4866,8 +4853,7 @@ void AnimTask_ConversionAlphaBlend(u8 taskId)
 {
     if (gTasks[taskId].data[2] == 1)
     {
-        // TODO: gBattleAnimArgs[ARG_RET_ID]?
-        gBattleAnimArgs[7] = 0xFFFF;
+        gBattleAnimArgs[ARG_RET_ID] = ANIM_ARG_END;
         gTasks[taskId].data[2]++;
     }
     else if (gTasks[taskId].data[2] == 2)
@@ -5356,7 +5342,7 @@ static void AnimWavyMusicNotes_Step(struct Sprite *sprite)
     u8 index;
 
     sprite->sMoveTimer++;
-    trigIdx = sprite->sMoveTimer * 5 - ((sprite->sMoveTimer * 5 / 256) << 8);
+    trigIdx = (sprite->sMoveTimer * 5) % 256;
     sprite->sX += sprite->sVelocX;
     sprite->sY += sprite->sVelocY;
     sprite->x = sprite->sX >> 4;
